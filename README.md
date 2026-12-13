@@ -1,4 +1,4 @@
-# PIESAS 3D
+# PIEZAS 3D
 Tienda web de piezas impresas en 3D, desarrollada por APLI COP.
 
 ## Archivos
