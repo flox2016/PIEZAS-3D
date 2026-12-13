@@ -8,6 +8,7 @@ const db=createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=s=>document.querySelector(s);let allPieces=[];
 $('#enter').onclick=()=>{ $('#welcome').classList.add('hidden');$('#shop').classList.remove('hidden');loadPieces();window.scrollTo(0,0)};
 $('#back').onclick=()=>{$('#shop').classList.add('hidden');$('#welcome').classList.remove('hidden')};
+$('#custom-piece').onclick=async()=>{const popup=window.open('about:blank','_blank');try{const {data,error}=await db.from('configuracion').select('whatsapp').eq('id',1).maybeSingle();const phone=String(data?.whatsapp||'').replace(/\\D/g,'');if(error||!phone){popup?.close();alert('No tenemos configurado el WhatsApp para recibir pedidos.');return}const msg='Hola quiero una pieza Personalizada';if(popup)popup.location.href='https://wa.me/'+phone+'?text='+encodeURIComponent(msg);else location.href='https://wa.me/'+phone+'?text='+encodeURIComponent(msg)}catch(e){popup?.close();alert('No se pudo preparar el pedido.');console.error(e)}};
 // Obtiene la ruta de la pieza relativa a la carpeta real de esta app.
 // Así funciona tanto desde el catálogo como al abrir un enlace compartido directamente.
 function getSharedSlug(){
@@ -30,7 +31,7 @@ async function loadPieces(){
  const {data,error}=await db.from('piezas').select('id,nombre,descripcion,precio,logo_path,limitada,stock,slug').eq('publicada',true).order('creado_en',{ascending:false});
  if(error){
   box.innerHTML='<p class="empty">No se pudieron cargar las piezas desde Supabase. Revisá los permisos de lectura de la tabla piezas.</p>';
-  console.error('PIESAS 3D · Error al cargar piezas:',error);
+  console.error('PIEZAS 3D · Error al cargar piezas:',error);
   return;
  }
  allPieces=data||[];
@@ -41,7 +42,7 @@ async function loadPieces(){
   if(found)openPiece(found);
   else{
    box.innerHTML='<p class="empty">No encontramos esta pieza. Comprobá que esté publicada y que el enlace sea correcto.</p>';
-   console.error('PIESAS 3D · No se encontró la pieza compartida:',slug,'Piezas recibidas:',allPieces.length);
+   console.error('PIEZAS 3D · No se encontró la pieza compartida:',slug,'Piezas recibidas:',allPieces.length);
   }
  }
 }
@@ -117,7 +118,7 @@ async function showSTL(file){
    controls.dispose();geometry.dispose();material.dispose();renderer.dispose();
   };
  }catch(err){
-  console.error('PIESAS 3D · Error al abrir STL:',err);
+  console.error('PIEZAS 3D · Error al abrir STL:',err);
   host.innerHTML='<div style="min-height:100%;display:grid;place-items:center;padding:20px;text-align:center;color:#ffb8bd"><div><b>No se pudo abrir el modelo 3D.</b><br><small style="display:block;margin-top:10px;color:#d5deef;overflow-wrap:anywhere">'+String(err?.message||err).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</small></div></div>';
  }
 }
